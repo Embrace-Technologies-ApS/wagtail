@@ -22,6 +22,10 @@ class TestServeView(TestCase):
         self.pdf_document.file.save(
             "serve_view.pdf", ContentFile(b"A boring example document")
         )
+        self.gz_document = models.Document(title="Test document", file_hash="123456")
+        self.gz_document.file.save(
+            "serve_view.gz", ContentFile(b"A boring example document")
+        )
         self.responses = []
 
     def read_response(self, response):
@@ -39,6 +43,7 @@ class TestServeView(TestCase):
         # transactions to trigger transaction.on_commit() in the signal handler
         self.document.file.delete()
         self.pdf_document.file.delete()
+        self.gz_document.file.delete()
 
     def get(self, document=None, headers=None):
         document = document or self.document
@@ -74,6 +79,16 @@ class TestServeView(TestCase):
 
     def test_no_sniff_content_type(self):
         self.assertEqual(self.get()["X-Content-Type-Options"], "nosniff")
+
+    def test_uncompressed_document_has_no_content_encoding_header(self):
+        response = self.get()
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn("Content-Encoding", response.headers)
+
+    def test_gzip_document_has_gzip_content_encoding_header(self):
+        response = self.get(self.gz_document)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Encoding"], "gzip")
 
     @mock.patch("wagtail.documents.views.serve.hooks")
     @mock.patch("wagtail.documents.views.serve.get_object_or_404")

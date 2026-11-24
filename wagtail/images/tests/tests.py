@@ -648,6 +648,7 @@ class TestFrontendSendfileView(TestCase):
         self.assertTrue(response.content, msg="Dummy backend response")
         self.assertEqual(response["Content-Security-Policy"], "default-src 'none'")
         self.assertEqual(response["X-Content-Type-Options"], "nosniff")
+        self.assertNotIn("Content-Encoding", response.headers)
 
 
 class TestRect(TestCase):

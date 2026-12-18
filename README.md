@@ -148,3 +148,5 @@ We thank the following organisations for their services used in Wagtail's develo
 
 [![Assistiv Labs](https://cdn.jsdelivr.net/gh/wagtail/wagtail@main/.github/assistivlabs-logo.png)](https://assistivlabs.com/)<br>
 [Assistiv Labs](https://assistivlabs.com/) provides the project with unlimited access to their remote testing with assistive technologies.
+
+QA test run 2026-12-18 - do not merge.
